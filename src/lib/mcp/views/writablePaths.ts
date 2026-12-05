@@ -1,6 +1,7 @@
 import { projectFormSchema } from "@/lib/validation/projectSchema";
 import { leafPaths } from "@/lib/projects/mutations";
 import { EDITABLE_LISTS } from "@/lib/projects/listMutations";
+import { isRichTextField } from "@/lib/documents/richTextFields";
 import type { Project } from "@/types";
 import { publicMcpPath } from "../paths";
 import { assumptionUnit } from "../units";
@@ -44,6 +45,8 @@ export function writablePathsView(project: Project, options: WritablePathsOption
       path,
       kind: kindOf(path, value),
       unit: assumptionUnit(path),
+      // Narrative document fields render a Markdown subset in the app; everything else is shown verbatim.
+      ...(isRichTextField(internalPath) ? { format: "markdown" as const } : {}),
       ...(options.includeValues ? { value: value as never } : {}),
     });
   }

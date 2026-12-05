@@ -1371,5 +1371,20 @@
   "Bring your AI assistant": "Bring your AI assistant",
   "Use the optional hosted MCP server for scoped project analysis, scenarios, document drafting, and controlled updates.": "Use the optional hosted MCP server for scoped project analysis, scenarios, document drafting, and controlled updates.",
   "Make the next decision with better evidence.": "Make the next decision with better evidence.",
-  "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next.": "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next."
+  "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next.": "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next.",
+  "Bold": "Bold",
+  "Italic": "Italic",
+  "Strikethrough": "Strikethrough",
+  "Heading": "Heading",
+  "Bulleted list": "Bulleted list",
+  "Numbered list": "Numbered list",
+  "Quote": "Quote",
+  "Link": "Link",
+  "Preview": "Preview",
+  "Write": "Write",
+  "bold text": "bold text",
+  "italic text": "italic text",
+  "text": "text",
+  "link text": "link text",
+  "Nothing to preview yet.": "Nothing to preview yet."
 }

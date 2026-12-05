@@ -13,6 +13,7 @@ import { scenarioView } from "../scenario";
 import { exportView } from "../exportImport";
 import { parseImportBundle } from "@/lib/export/importData";
 import { normalizeMcpPath } from "../../paths";
+import { RICH_TEXT_FIELDS } from "@/lib/documents/richTextFields";
 
 /**
  * Projects read through the repository are backfilled with empty documents
@@ -113,6 +114,27 @@ describe("writablePathsView", () => {
     }];
     const paths = writablePathsView(project, { includeValues: false, limit: 2000 }).paths.map((row) => row.path);
     expect(paths).toContain("revenue_streams[rs_1].price.value");
+  });
+
+  it("marks rich-text document fields as markdown and nothing else", () => {
+    const project = fixtureWithDocuments();
+    project.icp = { ...project.icp, painPoints: "- slow invoicing" };
+    project.salesDocs = { ...project.salesDocs, demoScript: [], proposalTemplate: "x", faq: [{ id: "faq_1", question: "Price?", answer: "**Fair**" }] };
+    const rows = writablePathsView(project, { includeValues: false, limit: 2000 }).paths;
+    const format = (path: string) => rows.find((row) => row.path === path)?.format;
+    expect(format("icp.painPoints")).toBe("markdown");
+    expect(format("sales_docs.faq[faq_1].answer")).toBe("markdown");
+    expect(format("sales_docs.faq[faq_1].question")).toBeUndefined();
+    expect(format("basic.name")).toBeUndefined();
+  });
+
+  it("lists only rich-text paths the mutation layer accepts", () => {
+    const project = fixtureWithDocuments();
+    project.salesDocs = { ...project.salesDocs, demoScript: [], faq: [{ id: "faq_1", question: "Price?", answer: "" }] };
+    for (const path of RICH_TEXT_FIELDS) {
+      const concrete = path.replace("[]", "[faq_1]");
+      expect(() => applyProjectChanges(project, [{ path: concrete, value: "**ok**" }]), path).not.toThrow();
+    }
   });
 });
 

@@ -113,7 +113,7 @@ export function registerReadTools(server: McpServer, ctx: McpToolContext) {
 
   server.registerTool("get_writable_paths", {
     title: "Writable field paths",
-    description: "Every path update_project accepts on this project, with its unit — call this instead of guessing a field name. List paths that support item-level edits are returned as editableLists.",
+    description: "Every path update_project accepts on this project, with its unit — call this instead of guessing a field name. List paths that support item-level edits are returned as editableLists. Paths with format: \"markdown\" are rich-text document fields that render a Markdown subset in the app.",
     inputSchema: projectId.extend({
       section: sections.optional(), include_values: z.boolean().default(false),
       limit: z.number().int().min(1).max(2000).default(500),

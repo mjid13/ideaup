@@ -12,6 +12,7 @@ import { projectRepository } from "@/lib/storage/browserRepository";
 import { BUSINESS_MODEL_LABELS } from "@/lib/constants";
 import { ExportMenu } from "@/components/dashboard/ExportMenu";
 import { Slide, Prose } from "@/components/documents/DocumentPrimitives";
+import { RichText } from "@/components/documents/RichText";
 import type { Project } from "@/types";
 
 export default function SalesDocsPage() {
@@ -103,7 +104,9 @@ function SalesDocs({ project }: { project: Project }) {
             {docs.faq.map((f) => (
               <div key={f.id}>
                 <dt className="text-sm font-medium text-foreground">{f.question}</dt>
-                <dd className="mt-0.5 text-sm text-muted-foreground">{f.answer || "—"}</dd>
+                <dd className="mt-0.5">
+                  {f.answer?.trim() ? <RichText text={f.answer} className="text-muted-foreground" /> : <span className="text-sm text-muted-foreground">—</span>}
+                </dd>
               </div>
             ))}
           </dl>
