@@ -157,6 +157,10 @@ function FinancialModel({ project }: { project: Project }) {
         <KeyValueGrid
           items={[
             ["Available cash", formatCurrency(val(project.funding.availableCash), currency, { compact: true })],
+            ["Monthly revenue today", formatCurrency(metrics.revenue.monthlyRevenue, currency, { compact: true })],
+            ...(metrics.revenue.projected.monthlyRevenue > metrics.revenue.monthlyRevenue
+              ? [["Monthly revenue at planned pace", formatCurrency(metrics.revenue.projected.monthlyRevenue, currency, { compact: true })] as [string, string]]
+              : []),
             [
               "Monthly burn",
               metrics.operating.isCashFlowPositive ? t("Cash Flow Positive") : formatCurrency(metrics.operating.monthlyBurn, currency, { compact: true }),

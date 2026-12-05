@@ -17,6 +17,7 @@ import {
   REVENUE_STREAM_PRESETS,
 } from "@/lib/constants";
 import { calculateRevenueMix } from "@/lib/calculations/revenueStreams";
+import { revenueDrivers } from "@/lib/calculations/evidence";
 import { formatCurrency, formatPercentage } from "@/lib/format";
 import { emptyRevenueStream } from "@/lib/storage/factory";
 import type { ProjectFormValues } from "@/lib/validation/projectSchema";
@@ -188,13 +189,34 @@ export function RevenueStreamsStep({ control }: { control: Control<ProjectFormVa
 
   const currency = useWatch({ control, name: "basicInfo.currency" });
   const streams = useWatch({ control, name: "revenueStreams" }) as RevenueStream[] | undefined;
-  const currentCustomers = useWatch({ control, name: "pricing.currentCustomers.value" }) ?? 0;
-  const newCustomers = useWatch({ control, name: "acquisition.newCustomersAcquiredMonthly.value" }) ?? 0;
+  const currentCustomers = useWatch({ control, name: "pricing.currentCustomers" });
+  const newCustomers = useWatch({ control, name: "acquisition.newCustomersAcquiredMonthly" });
+  const hasPayingCustomers = useWatch({ control, name: "validation.hasPayingCustomers" });
 
-  const mix = calculateRevenueMix(streams, {
-    currentCustomers,
-    newCustomersPerMonth: newCustomers,
+  // Same evidence rule as calculateMetrics, so the preview matches the dashboard.
+  const drivers = revenueDrivers({
+    pricing: { currentCustomers },
+    acquisition: { newCustomersAcquiredMonthly: newCustomers },
+    validation: { hasPayingCustomers },
   });
+  const mix = calculateRevenueMix(streams, {
+    currentCustomers: drivers.current.customers,
+    newCustomersPerMonth: drivers.current.newCustomersPerMonth,
+    projected: {
+      currentCustomers: drivers.projected.customers,
+      newCustomersPerMonth: drivers.projected.newCustomersPerMonth,
+    },
+  });
+
+  // Today's figure counts only evidenced customers/acquisitions; the planned
+  // one is appended when it differs, so a $0 is never left unexplained.
+  const todayAndPlanned = (today: number, planned: number) =>
+    planned > today
+      ? t("{today} today · {planned} at planned pace", {
+          today: formatCurrency(today, currency),
+          planned: formatCurrency(planned, currency),
+        })
+      : formatCurrency(today, currency);
 
   return (
     <div className="space-y-5">
@@ -235,13 +257,13 @@ export function RevenueStreamsStep({ control }: { control: Control<ProjectFormVa
             label={t("Monthly recurring revenue from the mix")}
             description={t("Subscription, usage and take-rate streams billed against the current customer base.")}
             formula={t("Sum of recurring streams x Current customers")}
-            value={formatCurrency(mix.monthlyRecurringRevenue, currency)}
+            value={todayAndPlanned(mix.monthlyRecurringRevenue, mix.projectedMonthlyRecurringRevenue)}
           />
           <ComputedField
             label={t("Monthly one-time revenue from the mix")}
             description={t("Audits, setup fees and implementation work billed to this month's newly acquired customers.")}
             formula={t("Sum of one-time streams x New customers per month")}
-            value={formatCurrency(mix.monthlyOneTimeRevenue, currency)}
+            value={todayAndPlanned(mix.monthlyOneTimeRevenue, mix.projectedMonthlyOneTimeRevenue)}
           />
           <ComputedField
             label={t("Recurring share of revenue")}

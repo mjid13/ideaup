@@ -11,9 +11,11 @@ interface MetricCardProps {
   formula?: string;
   health?: HealthStatus;
   healthLabel?: string;
+  /** A muted second line under the value, e.g. the planned figure next to today's. */
+  secondary?: string;
 }
 
-export function MetricCard({ label, value, description, formula, health, healthLabel }: MetricCardProps) {
+export function MetricCard({ label, value, description, formula, health, healthLabel, secondary }: MetricCardProps) {
   const t = useAppTranslations();
   return (
     <Card size="sm">
@@ -23,6 +25,7 @@ export function MetricCard({ label, value, description, formula, health, healthL
           <InfoTooltip description={description} formula={formula} />
         </div>
         <p className="text-xl font-semibold tabular-nums text-foreground">{value}</p>
+        {secondary && <p className="text-[11px] tabular-nums text-muted-foreground">{secondary}</p>}
         {health && (
           <p className={cn("text-[11px] font-medium", HEALTH_TEXT_COLOR[health])}>{t(healthLabel ?? health)}</p>
         )}

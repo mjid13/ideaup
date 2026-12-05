@@ -29,7 +29,7 @@ export function generateInsights(metrics: CalculatedMetrics, scores: ScoreBreakd
   const recommendedActions: Insight[] = [];
 
   const benchmarks = getBenchmarks(project.basicInfo.businessModel);
-  const { unitEconomics, funding, operating, breakEven, market, retention, acquisition } = metrics;
+  const { unitEconomics, funding, operating, breakEven, market, retention, acquisition, revenue } = metrics;
 
   // --- LTV:CAC ---------------------------------------------------------
   if (unitEconomics.ltvToCacRatio !== null) {
@@ -65,6 +65,23 @@ export function generateInsights(metrics: CalculatedMetrics, scores: ScoreBreakd
         );
       }
     }
+  }
+
+  // --- Planned revenue not yet evidenced --------------------------------
+  // Burn, runway and the score use current revenue, which counts only
+  // evidenced customers and acquisitions (calculations/evidence.ts). When the
+  // plan is materially larger, say so — otherwise the founder sees a short
+  // runway without knowing which input would change it.
+  const revenueGap = revenue.projected.monthlyRevenue - revenue.monthlyRevenue;
+  if (revenueGap > 0 && revenueGap >= MATERIAL_REVENUE_GAP * revenue.projected.monthlyRevenue) {
+    warnings.push(
+      insight(
+        "Planned revenue isn't counted in burn and runway yet.",
+        plannedRevenueGapDetail(revenue.basis),
+        undefined,
+        { currency: project.basicInfo.currency, gap: Math.round(revenueGap) }
+      )
+    );
   }
 
   // --- Runway ------------------------------------------------------------
@@ -464,6 +481,22 @@ export function generateInsights(metrics: CalculatedMetrics, scores: ScoreBreakd
     opportunities,
     recommendedActions: dedupe(recommendedActions).slice(0, 8),
   };
+}
+
+/** Same "these two numbers disagree" threshold the contradiction checks use. */
+const MATERIAL_REVENUE_GAP = 0.15;
+
+/** One full sentence per case, so each translates as a unit. */
+export function plannedRevenueGapDetail(basis: CalculatedMetrics["revenue"]["basis"]): string {
+  const customersUnproven = basis.customers === "unproven";
+  const acquisitionsUnproven = basis.acquisitions === "unproven";
+  if (customersUnproven && acquisitionsUnproven) {
+    return "{currency} {gap, number} per month of planned revenue is left out because neither the customer count nor the acquisition rate is backed by evidence. Mark them as known once measured, or rate \"Do we have paying customers?\" 3 or higher in Validation.";
+  }
+  if (customersUnproven) {
+    return "{currency} {gap, number} per month of planned revenue is left out because the current customer count isn't backed by evidence. Mark it as known once measured, or rate \"Do we have paying customers?\" 3 or higher in Validation.";
+  }
+  return "{currency} {gap, number} per month of planned revenue is left out because the monthly acquisition rate isn't backed by evidence. Mark it as known once measured, or rate \"Do we have paying customers?\" 3 or higher in Validation.";
 }
 
 function dedupe(items: Insight[]): Insight[] {

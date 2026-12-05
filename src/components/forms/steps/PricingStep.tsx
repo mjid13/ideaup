@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BILLING_PERIOD_LABELS, BILLING_PERIOD_OPTIONS } from "@/lib/constants";
 import type { ProjectFormValues } from "@/lib/validation/projectSchema";
-import type { BillingPeriod, BusinessModel } from "@/types";
+import { hasStreamData } from "@/lib/calculations/revenueStreams";
+import type { BillingPeriod, BusinessModel, RevenueStream } from "@/types";
 
 const FREEMIUM_ELIGIBLE_MODELS: BusinessModel[] = ["saas", "subscription", "usage_based"];
 
@@ -15,8 +16,17 @@ export function PricingStep({ control }: { control: Control<ProjectFormValues> }
   const t = useAppTranslations();
   const businessModel = useWatch({ control, name: "basicInfo.businessModel" });
   const showFreeToPaidConversion = FREEMIUM_ELIGIBLE_MODELS.includes(businessModel);
+  // Streams replace the single price everywhere once any has a price — say so
+  // here, where the founder would otherwise keep editing a number that's ignored.
+  const streams = useWatch({ control, name: "revenueStreams" }) as RevenueStream[] | undefined;
+  const streamsActive = (streams ?? []).some((stream) => stream?.price && hasStreamData(stream));
   return (
     <div className="space-y-4">
+      {streamsActive && (
+        <p className="rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          {t("Revenue streams are active, so this single price is not used. If you still charge it, add it as a recurring stream.")}
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <AssumptionField control={control} name="pricing.productPrice" label={t("Product price")} prefix="$" description={t("The price charged per billing period.")} />
         <div className="space-y-1.5">

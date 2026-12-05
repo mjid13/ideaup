@@ -15,6 +15,11 @@ import { forecastProject } from "@/lib/calculations/projectForecast";
  *   financial model (a TAM built on one ARPU and a forecast on another).
  * - CAC payback vs customer lifetime (customers who leave before they pay for
  *   their own acquisition — the economics contradict the retention story).
+ * - A recurring single price in the Pricing step vs a revenue-stream list with
+ *   no recurring stream (the streams replace the single price, so the
+ *   subscription silently drops out of every figure).
+ * - Customer figures marked "known" vs a Validation answer of no paying
+ *   customers (one of the two is a plan, not a measurement).
  * - Revenue-stream delivery costs vs the Unit Economics cost lines (the same
  *   infrastructure or support cost counted once inside `deliveryCostPct` and
  *   again per customer).
@@ -31,6 +36,8 @@ export function detectContradictions(project: Project, metrics: CalculatedMetric
   checkTamArpuVsPricing(project, metrics, findings);
   checkPaybackVsLifetime(metrics, findings);
   checkCostDoubleCounting(project, metrics, findings);
+  checkSubscriptionDroppedByStreams(project, metrics, findings);
+  checkKnownFiguresWithoutPayingEvidence(project, findings);
 
   return findings;
 }
@@ -227,4 +234,65 @@ function checkCostDoubleCounting(project: Project, metrics: CalculatedMetrics, f
       }
     )
   );
+}
+
+/**
+ * Once any revenue stream has a price, the streams replace the single
+ * `pricing.productPrice` everywhere — that is what keeps a subscription from
+ * being counted twice. The flip side: a founder who adds only one-time streams
+ * (audit, setup) while their subscription still lives in the Pricing step
+ * loses the subscription from every figure without being told.
+ */
+function checkSubscriptionDroppedByStreams(project: Project, metrics: CalculatedMetrics, findings: Insight[]): void {
+  const mix = metrics.revenueMix;
+  if (!mix || mix.recurringArpu > 0) return;
+  if (!isRecurring(project.pricing.billingPeriod)) return;
+
+  const price = project.pricing.productPrice;
+  if (price.quality === "unknown" || val(price) <= 0) return;
+
+  findings.push(
+    contradiction(
+      "A subscription price is ignored because revenue streams are active.",
+      "The Pricing step charges {currency} {price, number} per billing period, but once any revenue stream has a price the streams replace that single price — and none of them is recurring. Add the subscription as a recurring stream, or clear the Pricing price if it is no longer charged.",
+      undefined,
+      { currency: project.basicInfo.currency, price: val(price) }
+    )
+  );
+}
+
+/**
+ * The evidence rule (calculations/evidence.ts) trusts a figure marked "known"
+ * without asking for corroboration. That trust is only safe if the founder's
+ * own Validation answers agree: measured paying customers or a measured
+ * acquisition rate next to "Do we have paying customers? — None" means one of
+ * the two is a plan, and current revenue may be overstated.
+ */
+function checkKnownFiguresWithoutPayingEvidence(project: Project, findings: Insight[]): void {
+  if ((project.validation?.hasPayingCustomers ?? 0) > 1) return;
+
+  const measuredPositive = (a: Project["pricing"]["currentCustomers"] | undefined) =>
+    a !== undefined && a.quality === "known" && val(a) > 0;
+  const customers = project.pricing.currentCustomers;
+  const acquisitions = project.acquisition.newCustomersAcquiredMonthly;
+
+  if (measuredPositive(customers)) {
+    findings.push(
+      contradiction(
+        "Measured customer figures contradict the validation answers.",
+        "{count} current customers are marked as known, but Validation says there are no paying customers. If the count is a plan, mark it as estimated; if the customers are real, update \"Do we have paying customers?\".",
+        undefined,
+        { count: val(customers) }
+      )
+    );
+  } else if (measuredPositive(acquisitions)) {
+    findings.push(
+      contradiction(
+        "Measured customer figures contradict the validation answers.",
+        "{count} new customers a month is marked as known, but Validation says there are no paying customers. If the rate is a plan, mark it as estimated; if the sales are real, update \"Do we have paying customers?\".",
+        undefined,
+        { count: val(acquisitions) }
+      )
+    );
+  }
 }

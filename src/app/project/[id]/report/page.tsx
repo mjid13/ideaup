@@ -121,6 +121,10 @@ function Report({ project }: { project: Project }) {
           items={[
             ["MRR", formatCurrency(metrics.revenue.mrr, currency, { compact: true })],
             ["ARR", formatCurrency(metrics.revenue.arr, currency, { compact: true })],
+            ["Monthly revenue today", formatCurrency(metrics.revenue.monthlyRevenue, currency, { compact: true })],
+            ...(metrics.revenue.projected.monthlyRevenue > metrics.revenue.monthlyRevenue
+              ? [["Monthly revenue at planned pace", formatCurrency(metrics.revenue.projected.monthlyRevenue, currency, { compact: true })] as [string, string]]
+              : []),
             ["Gross margin", formatPercentage(metrics.unitEconomics.grossMarginPct)],
             ["CAC", formatCurrency(metrics.acquisition.cac, currency, { compact: true })],
             ["LTV", formatCurrency(metrics.unitEconomics.ltv, currency, { compact: true })],

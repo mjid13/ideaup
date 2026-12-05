@@ -9,9 +9,11 @@ import { val } from "./helpers";
 export function calculateFundingMetrics(
   funding: FundingAssumptions,
   monthlyBurn: number,
-  isCashFlowPositive: boolean
+  isCashFlowPositive: boolean,
+  /** Cash on hand at the point being viewed; defaults to today's cash + investment. */
+  cashOnHand: number = val(funding.availableCash) + val(funding.initialInvestment)
 ): FundingMetrics {
-  const availableCash = val(funding.availableCash) + val(funding.initialInvestment);
+  const availableCash = Math.max(0, cashOnHand);
   const netBurn = Math.max(0, monthlyBurn - val(funding.otherMonthlyIncome));
 
   if (isCashFlowPositive || netBurn <= 0) {

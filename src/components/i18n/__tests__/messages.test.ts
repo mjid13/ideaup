@@ -83,6 +83,39 @@ describe("contradiction message formatting", () => {
     expect(ar).not.toContain("{");
   });
 
+  it("formats the revenue-evidence messages in both locales", async () => {
+    // Keys are taken from the code that emits them, so a typo between the
+    // code and the catalog fails here instead of showing a raw key in the UI.
+    const { plannedRevenueGapDetail } = await import("@/lib/insights/engine");
+    const bases = [
+      { customers: "unproven", acquisitions: "unproven" },
+      { customers: "unproven", acquisitions: "known" },
+      { customers: "known", acquisitions: "unproven" },
+    ] as const;
+    const cases: Array<[string, Record<string, string | number>]> = [
+      ...bases.map((basis): [string, Record<string, string | number>] => [plannedRevenueGapDetail(basis), { currency: "USD", gap: 20000 }]),
+      ["Planned revenue isn't counted in burn and runway yet.", {}],
+      ["A subscription price is ignored because revenue streams are active.", {}],
+      [
+        "The Pricing step charges {currency} {price, number} per billing period, but once any revenue stream has a price the streams replace that single price — and none of them is recurring. Add the subscription as a recurring stream, or clear the Pricing price if it is no longer charged.",
+        { currency: "USD", price: 50 },
+      ],
+      ["Measured customer figures contradict the validation answers.", {}],
+      ["Planned: {amount}", { amount: "$2K" }],
+      ["{today} today · {planned} at planned pace", { today: "$0", planned: "$20,000" }],
+      [
+        "Showing month {month} of the forecast — {customers, number} customers and {cash} cash on hand. These are projected figures, not current results. The score and verdict above are based on today's evidence.",
+        { month: 12, customers: 120, cash: "$40K" },
+      ],
+      ["Showing the plan as entered, not current results. The score and verdict above are based on today's evidence.", {}],
+    ];
+    for (const [key, values] of cases) {
+      for (const locale of ["en", "ar"] as const) {
+        expect(format(locale, key, values)).not.toContain("{");
+      }
+    }
+  });
+
   it("formats the payback message in both locales", () => {
     const key = "Payback takes {payback} months, but customers stay only {lifetime} months.";
     for (const locale of ["en", "ar"] as const) {

@@ -1,4 +1,4 @@
-import type { PricingAssumptions, RevenueMetrics } from "@/types";
+import type { PricingAssumptions, RevenueFigures } from "@/types";
 import { isRecurring, normalizeToMonthlyArpu, val } from "./helpers";
 
 /**
@@ -11,10 +11,17 @@ import { isRecurring, normalizeToMonthlyArpu, val } from "./helpers";
  * a period-appropriate estimate driven by new customers acquired that month
  * (a flow), not the cumulative customer count (a stock) — matching the
  * forecast engine's treatment of non-recurring revenue in forecast.ts.
+ *
+ * Both counts are passed in rather than read from `pricing`, so the caller can
+ * evaluate the same price against today's evidenced customers and against the
+ * plan (see `revenueDrivers` in evidence.ts).
  */
-export function calculateRevenueMetrics(pricing: PricingAssumptions, newCustomersPerMonth: number): RevenueMetrics {
+export function calculateRevenueMetrics(
+  pricing: PricingAssumptions,
+  newCustomersPerMonth: number,
+  currentCustomers: number = val(pricing.currentCustomers)
+): RevenueFigures & { monthlyArpu: number } {
   const price = val(pricing.productPrice);
-  const currentCustomers = val(pricing.currentCustomers);
 
   const monthlyArpu = normalizeToMonthlyArpu(price, pricing.billingPeriod);
 

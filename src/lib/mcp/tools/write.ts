@@ -77,6 +77,7 @@ export function registerWriteTools(server: McpServer, ctx: McpToolContext) {
       scoreDelta: after.score.overall - before.score.overall,
       metricDeltas: {
         mrr: after.metrics.revenue.mrr - before.metrics.revenue.mrr,
+        projectedMrr: after.metrics.revenue.projected.mrr - before.metrics.revenue.projected.mrr,
         runwayMonths: (after.metrics.funding.runwayMonths ?? 0) - (before.metrics.funding.runwayMonths ?? 0),
       },
       analysis: { score: after.score, decision: after.decision },

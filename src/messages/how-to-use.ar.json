@@ -136,5 +136,6 @@
   "With Supabase configured, private projects are stored in the signed-in account. Without it, the app falls back to this browser's local storage; hosted MCP requires authenticated server-backed projects.": "عند إعداد Supabase تُخزن المشاريع الخاصة في الحساب المسجل. ومن دونه يعود التطبيق إلى التخزين المحلي لهذا المتصفح؛ ويتطلب MCP المستضاف مشاريع موثقة ومدعومة بالخادم.",
   "Quick start": "بدء سريع",
   "Connect your AI model through MCP, create an idea together, then review and mark its assumptions.": "اربط نموذج الذكاء الاصطناعي عبر MCP، وأنشئا فكرة معًا، ثم راجع افتراضاتها وصنّفها.",
-  "Connect MCP": "ربط MCP"
+  "Connect MCP": "ربط MCP",
+  "Current revenue, burn, and runway count only customers and acquisitions backed by evidence: values marked known, or estimates confirmed by a paying-customers rating of 3 or higher in Validation. Planned figures stay visible next to them as \"at planned pace\" and drive the forecast.": "الإيرادات الحالية ومعدل الحرق ومدة التشغيل تحتسب فقط العملاء والاستحواذات المدعومة بدليل: القيم المحددة كمعروفة، أو التقديرات التي يؤكدها تقييم 3 أو أكثر لسؤال العملاء الذين يدفعون في قسم التحقق. تبقى الأرقام المخططة ظاهرة بجانبها بعنوان \"بالوتيرة المخططة\" وتقود التوقعات."
 }

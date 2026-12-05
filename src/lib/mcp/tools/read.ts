@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { analyzeProject, findMissingAssumptions } from "@/lib/projects/analysis";
+import { calculateMetricsForView, MAX_VIEW_MONTH, type MetricsView } from "@/lib/calculations/metrics";
 import { DOCUMENT_REGISTRY } from "@/lib/documents/registry";
 import type { McpToolContext } from "../context";
 import { COST } from "../rateLimit";
@@ -75,12 +76,14 @@ export function registerReadTools(server: McpServer, ctx: McpToolContext) {
 
   server.registerTool("get_project_analysis", {
     title: "Analyze a project",
-    description: "Calculate deterministic metrics, scores, insights, forecasts, and scenarios. This is also where the Financial Model document's numbers live (pricing, costs, CAC, LTV, gross margin, break-even, cash required) — it has no stored fields of its own. Use `include` to add efficiency ratios, the derived funding requirement, or business-model benchmarks.",
+    description: "Calculate deterministic metrics, scores, insights, forecasts, and scenarios. This is also where the Financial Model document's numbers live (pricing, costs, CAC, LTV, gross margin, break-even, cash required) — it has no stored fields of its own. Use `include` to add efficiency ratios, the derived funding requirement, or business-model benchmarks. metrics.revenue is evidence-only current revenue; metrics.revenue.projected is the plan. Set `metrics_view` to \"plan\" or a forecast month (1-36) to get `metrics` as of that point, like the dashboard's Today / Plan / Future month switch — score, decision and insights always stay on today.",
     inputSchema: projectId.extend({
       forecast_months: z.union([z.literal(0), z.literal(12), z.literal(24), z.literal(36)]).default(24),
       include: z.array(z.enum(ANALYSIS_PARTS)).default(DEFAULT_ANALYSIS as unknown as typeof ANALYSIS_PARTS[number][]),
+      metrics_view: z.union([z.enum(["today", "plan"]), z.number().int().min(1).max(MAX_VIEW_MONTH)]).default("today")
+        .describe("Which point `metrics` describes: today (evidence only), plan (counts as entered), or a forecast month number."),
     }), outputSchema: jsonOutput, annotations: readOnly,
-  }, guard(async ({ project_id, forecast_months, include }) => {
+  }, guard(async ({ project_id, forecast_months, include, metrics_view }) => {
     const project = await ctx.readProject(project_id);
     await ctx.limit("analysis", { cost: COST.analysis });
     const wanted = new Set<string>(include);
@@ -88,6 +91,17 @@ export function registerReadTools(server: McpServer, ctx: McpToolContext) {
     const payload: Record<string, unknown> = {};
     for (const key of ["metrics", "score", "decision", "insights", "forecast", "scenarios", "sensitivity"] as const) {
       if (wanted.has(key)) payload[key] = analysis[key];
+    }
+    const view: MetricsView =
+      typeof metrics_view === "number"
+        ? { kind: "month", month: metrics_view }
+        : metrics_view === "plan" ? { kind: "plan" } : { kind: "today" };
+    if (view.kind !== "today" && wanted.has("metrics")) {
+      payload.metrics = calculateMetricsForView(project, view);
+      payload.metricsView = {
+        ...view,
+        note: "These metrics are projected, not current results. score, decision and insights are computed from today's evidence-only metrics.",
+      };
     }
     if (wanted.has("efficiency") || wanted.has("funding_requirement") || wanted.has("benchmarks")) {
       const model = financialModelView(project);

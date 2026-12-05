@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { REVENUE_STREAM_KIND_LABELS } from "@/lib/constants";
 import { formatCurrency, formatPercentage } from "@/lib/format";
+import { HEALTH_TEXT_COLOR } from "@/lib/health";
+import { plannedRevenueGapDetail } from "@/lib/insights/engine";
 import type { CalculatedMetrics, Currency } from "@/types";
 
 /**
@@ -12,6 +14,10 @@ import type { CalculatedMetrics, Currency } from "@/types";
  * blended price. The two numbers a founder needs from this panel: how much of
  * the revenue repeats without new sales, and which streams are dragging the
  * blended margin down.
+ *
+ * "Today" counts only evidenced customers and acquisitions; when the plan is
+ * larger, an "At planned pace" column shows it next to today's figure, and the
+ * footnote names the input that would close the gap.
  */
 export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetrics; currency: Currency }) {
   const t = useAppTranslations();
@@ -19,6 +25,8 @@ export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetr
   if (!mix) return null;
 
   const money = (n: number) => formatCurrency(n, currency);
+  const gap = mix.projectedTotalMonthlyRevenue - mix.totalMonthlyRevenue;
+  const showPlanned = gap > 0;
 
   return (
     <Card>
@@ -37,7 +45,8 @@ export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetr
             <thead>
               <tr className="border-b border-border text-xs text-muted-foreground">
                 <th className="py-2 text-start font-medium">{t("Stream")}</th>
-                <th className="py-2 text-end font-medium">{t("Monthly revenue")}</th>
+                <th className="py-2 text-end font-medium">{showPlanned ? t("Today") : t("Monthly revenue")}</th>
+                {showPlanned && <th className="py-2 text-end font-medium">{t("At planned pace")}</th>}
                 <th className="py-2 text-end font-medium">{t("Share")}</th>
                 <th className="py-2 text-end font-medium">{t("Gross margin")}</th>
                 <th className="py-2 text-end font-medium">{t("Monthly gross profit")}</th>
@@ -53,6 +62,9 @@ export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetr
                     </div>
                   </td>
                   <td className="py-2 text-end tabular-nums">{money(stream.monthlyRevenue)}</td>
+                  {showPlanned && (
+                    <td className="py-2 text-end tabular-nums text-muted-foreground">{money(stream.projectedMonthlyRevenue)}</td>
+                  )}
                   <td className="py-2 text-end tabular-nums">{formatPercentage(stream.revenueSharePct)}</td>
                   <td className="py-2 text-end tabular-nums">{formatPercentage(stream.grossMarginPct)}</td>
                   <td className="py-2 text-end tabular-nums">{money(stream.monthlyGrossProfit)}</td>
@@ -63,6 +75,9 @@ export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetr
               <tr className="border-t border-border text-xs font-medium">
                 <td className="py-2">{t("Total")}</td>
                 <td className="py-2 text-end tabular-nums">{money(mix.totalMonthlyRevenue)}</td>
+                {showPlanned && (
+                  <td className="py-2 text-end tabular-nums text-muted-foreground">{money(mix.projectedTotalMonthlyRevenue)}</td>
+                )}
                 <td className="py-2 text-end tabular-nums">100%</td>
                 <td className="py-2 text-end tabular-nums">{formatPercentage(mix.blendedGrossMarginPct)}</td>
                 <td className="py-2 text-end tabular-nums">
@@ -72,6 +87,12 @@ export function RevenueMixPanel({ metrics, currency }: { metrics: CalculatedMetr
             </tfoot>
           </table>
         </div>
+
+        {showPlanned && (
+          <p className={`text-xs ${HEALTH_TEXT_COLOR.Weak}`}>
+            {t(plannedRevenueGapDetail(metrics.revenue.basis), { currency, gap: Math.round(gap) })}
+          </p>
+        )}
 
         <p className="text-xs text-muted-foreground">
           {t(

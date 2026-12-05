@@ -719,12 +719,35 @@ export interface MarketMetrics {
   funnel: MarketFunnelMetrics | null;
 }
 
-export interface RevenueMetrics {
-  monthlyArpu: number;
+/**
+ * Whether an entered figure may count toward *today's* revenue:
+ * - `known`: measured by the founder.
+ * - `corroborated`: estimated, but the Validation step confirms paying customers.
+ * - `unproven`: a plan or placeholder — it drives the forecast only.
+ */
+export type EvidenceBasis = "known" | "corroborated" | "unproven";
+
+export interface RevenueFigures {
   mrr: number;
   arr: number;
   monthlyRevenue: number;
   annualRevenue: number;
+}
+
+export interface RevenueMetrics extends RevenueFigures {
+  monthlyArpu: number;
+  /**
+   * The same figures at the founder's entered pace, evidence or not — what the
+   * business earns once the plan's customers and acquisitions are real. The
+   * top-level figures are the current, evidence-only ones that burn, runway
+   * and the score are built on.
+   */
+  projected: RevenueFigures;
+  /** Which inputs are evidenced; explains any gap between current and projected. */
+  basis: {
+    customers: EvidenceBasis;
+    acquisitions: EvidenceBasis;
+  };
 }
 
 export interface AcquisitionMetrics {
@@ -815,6 +838,9 @@ export interface RevenueStreamMetrics {
   revenuePerCustomer: number;
   grossMarginPct: number;
   monthlyGrossProfit: number;
+  /** `monthlyRevenue` at the planned customer count and acquisition pace. */
+  projectedMonthlyRevenue: number;
+  projectedMonthlyGrossProfit: number;
   /** Transaction volume this stream runs through the product (transactional kind only, else 0). */
   monthlyGmv: number;
 }
@@ -832,6 +858,10 @@ export interface RevenueMixMetrics {
   monthlyRecurringRevenue: number;
   monthlyOneTimeRevenue: number;
   totalMonthlyRevenue: number;
+  /** The three totals above at the planned customer count and acquisition pace. */
+  projectedMonthlyRecurringRevenue: number;
+  projectedMonthlyOneTimeRevenue: number;
+  projectedTotalMonthlyRevenue: number;
   /** 0-100. How much of this month's revenue repeats next month without new sales. */
   recurringRevenueSharePct: number;
   /** Revenue-weighted margins. `blended` mixes both halves at the current new-customer rate. */

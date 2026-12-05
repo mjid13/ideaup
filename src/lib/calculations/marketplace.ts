@@ -10,7 +10,9 @@ import { pct, safeDivOrZero, val } from "./helpers";
  */
 export function calculateMarketplaceMetrics(
   marketplace: MarketplaceAssumptions | undefined,
-  pricing: PricingAssumptions
+  pricing: PricingAssumptions,
+  /** Customers transacting today; defaults to the entered count. See `revenueDrivers`. */
+  currentCustomers: number = val(pricing.currentCustomers)
 ): MarketplaceMetrics | null {
   if (!marketplace) return null;
 
@@ -20,7 +22,6 @@ export function calculateMarketplaceMetrics(
     marketplace.transactionsPerCustomerPerMonth.quality !== "unknown";
   if (!hasData) return null;
 
-  const currentCustomers = val(pricing.currentCustomers);
   const averageOrderValue = val(marketplace.averageOrderValue);
   const transactionsPerCustomerPerMonth = val(marketplace.transactionsPerCustomerPerMonth);
   const takeRatePct = val(marketplace.takeRatePct);

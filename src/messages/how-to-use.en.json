@@ -136,5 +136,6 @@
   "With Supabase configured, private projects are stored in the signed-in account. Without it, the app falls back to this browser's local storage; hosted MCP requires authenticated server-backed projects.": "With Supabase configured, private projects are stored in the signed-in account. Without it, the app falls back to this browser's local storage; hosted MCP requires authenticated server-backed projects.",
   "Quick start": "Quick start",
   "Connect your AI model through MCP, create an idea together, then review and mark its assumptions.": "Connect your AI model through MCP, create an idea together, then review and mark its assumptions.",
-  "Connect MCP": "Connect MCP"
+  "Connect MCP": "Connect MCP",
+  "Current revenue, burn, and runway count only customers and acquisitions backed by evidence: values marked known, or estimates confirmed by a paying-customers rating of 3 or higher in Validation. Planned figures stay visible next to them as \"at planned pace\" and drive the forecast.": "Current revenue, burn, and runway count only customers and acquisitions backed by evidence: values marked known, or estimates confirmed by a paying-customers rating of 3 or higher in Validation. Planned figures stay visible next to them as \"at planned pace\" and drive the forecast."
 }

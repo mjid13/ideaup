@@ -1,5 +1,5 @@
 import type { MaturityStage, MaturityStageId, Project } from "@/types";
-import { val } from "@/lib/calculations/helpers";
+import { revenueDrivers } from "@/lib/calculations/evidence";
 import type { CalculatedMetrics } from "@/types";
 
 const STAGE_INFO: Record<MaturityStageId, { label: string; description: string }> = {
@@ -19,10 +19,11 @@ const STAGE_INFO: Record<MaturityStageId, { label: string; description: string }
  */
 export function determineMaturityStage(project: Project, metrics: CalculatedMetrics): MaturityStage {
   const v = project.validation;
-  const hasRealPayingCustomers = val(project.pricing.currentCustomers) > 0 && project.pricing.currentCustomers.quality !== "unknown";
-  const hasRepeatableAcquisition =
-    project.acquisition.newCustomersAcquiredMonthly.quality !== "unknown" &&
-    val(project.acquisition.newCustomersAcquiredMonthly) > 0;
+  // Same evidence rule as current revenue: a planned customer count or
+  // acquisition rate is not evidence of paying customers or repeatable growth.
+  const { current } = revenueDrivers(project);
+  const hasRealPayingCustomers = current.customers > 0;
+  const hasRepeatableAcquisition = current.newCustomersPerMonth > 0;
   const churnKnown = project.retention.monthlyChurnPct.quality !== "unknown";
   const scalableEconomics = (metrics.unitEconomics.ltvToCacRatio ?? 0) >= 3;
 

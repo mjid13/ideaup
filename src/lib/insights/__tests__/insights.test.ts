@@ -4,7 +4,7 @@ import { generateDecisionSummary } from "../decision";
 import { calculateMetrics } from "@/lib/calculations/metrics";
 import { calculateScoreBreakdown } from "@/lib/scoring";
 import { exampleProject } from "@/lib/example";
-import { known, type Project } from "@/types";
+import { estimated, known, type Project } from "@/types";
 
 describe("generateInsights", () => {
   it("flags value-destroying acquisition when LTV:CAC < 1", () => {
@@ -190,5 +190,29 @@ describe("break-even reachability wording", () => {
     };
     const { report } = reportFor(project);
     expect(report.criticalRisks.some((i) => i.message === "Break-even is currently mathematically unreachable.")).toBe(true);
+  });
+});
+
+describe("generateInsights — planned revenue not yet evidenced", () => {
+  const message = "Planned revenue isn't counted in burn and runway yet.";
+
+  function reportFor(project: Project) {
+    const metrics = calculateMetrics(project);
+    return generateInsights(metrics, calculateScoreBreakdown(project, metrics), project);
+  }
+
+  it("warns when an unproven customer count leaves planned revenue out", () => {
+    const project: Project = {
+      ...exampleProject,
+      pricing: { ...exampleProject.pricing, currentCustomers: estimated(50) },
+      validation: { ...exampleProject.validation, hasPayingCustomers: 1 },
+    };
+    const warning = reportFor(project).warnings.find((i) => i.message === message);
+    expect(warning?.detailParams?.gap).toBe(2500);
+    expect(warning?.detail).toContain("customer count nor the acquisition rate");
+  });
+
+  it("stays silent when every count is evidenced", () => {
+    expect(reportFor(exampleProject).warnings.some((i) => i.message === message)).toBe(false);
   });
 });

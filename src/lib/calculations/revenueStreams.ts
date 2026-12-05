@@ -32,11 +32,22 @@ export function getActiveRevenueStreams(project: Project): RevenueStream[] {
   return (project.revenueStreams ?? []).filter(hasStreamData);
 }
 
-export interface RevenueMixContext {
-  /** Paying customers today — drives the recurring half of the mix. */
+export interface RevenueMixCounts {
+  /** Paying customers — drives the recurring half of the mix. */
   currentCustomers: number;
   /** Customers acquired per month — drives the one-time half (a flow, not a stock). */
   newCustomersPerMonth: number;
+}
+
+/**
+ * The top-level counts are the *current*, evidence-only ones (see
+ * `revenueDrivers` in evidence.ts): one-time fees from customers who haven't
+ * signed yet are forecast revenue, not revenue the business earns today.
+ * `projected` carries the founder's entered counts so the same streams can
+ * also be read "at planned pace"; it defaults to the current counts.
+ */
+export interface RevenueMixContext extends RevenueMixCounts {
+  projected?: RevenueMixCounts;
 }
 
 interface StreamShape {
@@ -76,8 +87,10 @@ function shapeStream(stream: RevenueStream, context: RevenueMixContext): StreamS
   }
 
   const isRecurring = isRecurringStream(stream.kind);
-  const customers = isRecurring ? context.currentCustomers : context.newCustomersPerMonth;
+  const billedCustomers = (counts: RevenueMixCounts) => (isRecurring ? counts.currentCustomers : counts.newCustomersPerMonth);
+  const customers = billedCustomers(context);
   const monthlyRevenue = perCustomer * customers;
+  const projectedMonthlyRevenue = perCustomer * billedCustomers(context.projected ?? context);
 
   return {
     perCustomer,
@@ -91,6 +104,8 @@ function shapeStream(stream: RevenueStream, context: RevenueMixContext): StreamS
       revenuePerCustomer: perCustomer,
       grossMarginPct,
       monthlyGrossProfit: monthlyRevenue * pct(grossMarginPct),
+      projectedMonthlyRevenue,
+      projectedMonthlyGrossProfit: projectedMonthlyRevenue * pct(grossMarginPct),
       monthlyGmv: isRecurring ? gmvPerCustomer * customers : 0,
     },
   };
@@ -125,6 +140,8 @@ export function calculateRevenueMix(
   const monthlyRecurringRevenue = recurring.reduce((sum, s) => sum + s.metrics.monthlyRevenue, 0);
   const monthlyOneTimeRevenue = oneTime.reduce((sum, s) => sum + s.metrics.monthlyRevenue, 0);
   const totalMonthlyRevenue = monthlyRecurringRevenue + monthlyOneTimeRevenue;
+  const projectedMonthlyRecurringRevenue = recurring.reduce((sum, s) => sum + s.metrics.projectedMonthlyRevenue, 0);
+  const projectedMonthlyOneTimeRevenue = oneTime.reduce((sum, s) => sum + s.metrics.projectedMonthlyRevenue, 0);
 
   // Margins are weighted by per-customer revenue rather than monthly revenue so
   // they stay meaningful before the project has any customers entered — a
@@ -139,9 +156,17 @@ export function calculateRevenueMix(
   const oneTimeGrossMarginPct = weightedMargin(oneTime);
   const blendedGrossMarginPct = weightedMargin(shaped);
 
+  // Shares describe the shape of the mix, so a project with no evidenced
+  // revenue yet reports them at planned pace instead of a meaningless 0%.
+  const projectedTotalMonthlyRevenue = projectedMonthlyRecurringRevenue + projectedMonthlyOneTimeRevenue;
+  const shareOf = (current: number, projected: number) =>
+    totalMonthlyRevenue > 0
+      ? safeDivOrZero(current, totalMonthlyRevenue) * 100
+      : safeDivOrZero(projected, projectedTotalMonthlyRevenue) * 100;
+
   const streamMetrics = shaped.map((s) => ({
     ...s.metrics,
-    revenueSharePct: safeDivOrZero(s.metrics.monthlyRevenue, totalMonthlyRevenue) * 100,
+    revenueSharePct: shareOf(s.metrics.monthlyRevenue, s.metrics.projectedMonthlyRevenue),
   }));
 
   return {
@@ -151,7 +176,10 @@ export function calculateRevenueMix(
     monthlyRecurringRevenue,
     monthlyOneTimeRevenue,
     totalMonthlyRevenue,
-    recurringRevenueSharePct: safeDivOrZero(monthlyRecurringRevenue, totalMonthlyRevenue) * 100,
+    projectedMonthlyRecurringRevenue,
+    projectedMonthlyOneTimeRevenue,
+    projectedTotalMonthlyRevenue,
+    recurringRevenueSharePct: shareOf(monthlyRecurringRevenue, projectedMonthlyRecurringRevenue),
     blendedGrossMarginPct,
     recurringGrossMarginPct,
     oneTimeGrossMarginPct,

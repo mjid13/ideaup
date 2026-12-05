@@ -28,6 +28,9 @@ export function buildForecastInputs(
   const mix = metrics.revenueMix;
 
   return {
+    // The forecast deliberately runs on the founder's *entered* counts, evidence
+    // or not: it is the plan. Current-state metrics (revenue, burn, runway,
+    // score) use the evidence-only counts from `revenueDrivers` instead.
     startingCustomers: val(project.pricing.currentCustomers),
     newCustomersPerMonth: val(project.acquisition.newCustomersAcquiredMonthly),
     monthlyCustomerGrowthPct: val(project.pricing.expectedMonthlyCustomerGrowthPct) * growthMultiplier,

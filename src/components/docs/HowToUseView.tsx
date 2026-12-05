@@ -141,6 +141,7 @@ export function HowToUseView({ mcpUrl }: { mcpUrl: string }) {
             ["Unknown", "A placeholder, not a measurement or fact."],
           ].map(([name, description]) => <div key={name} className="rounded-lg border border-border p-4"><p className="font-semibold text-foreground">{t(name)}</p><p className="mt-1 text-xs leading-5">{t(description)}</p></div>)}</div>
           <p>{t("Use a low, most-likely, and high range when a single number would imply false precision. Ranged assumptions power Monte Carlo analysis and make uncertainty visible instead of hiding it.")}</p>
+          <p>{t("Current revenue, burn, and runway count only customers and acquisitions backed by evidence: values marked known, or estimates confirmed by a paying-customers rating of 3 or higher in Validation. Planned figures stay visible next to them as \"at planned pace\" and drive the forecast.")}</p>
         </Section>
 
         <Section id="results" title="Understand the results" eyebrow="Read the dashboard">

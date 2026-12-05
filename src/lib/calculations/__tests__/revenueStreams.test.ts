@@ -343,3 +343,31 @@ describe("cost model — forecast and unit economics agree", () => {
     );
   });
 });
+
+describe("calculateRevenueMix — current vs projected", () => {
+  const streams = [
+    stream({ id: "setup", kind: "one_time", price: known(1000), deliveryCostPct: known(50) }),
+    stream({ id: "platform", kind: "recurring", price: known(100), deliveryCostPct: known(20) }),
+  ];
+
+  it("bills each stream against both the current and the planned counts", () => {
+    const mix = calculateRevenueMix(streams, {
+      currentCustomers: 2,
+      newCustomersPerMonth: 0,
+      projected: { currentCustomers: 5, newCustomersPerMonth: 3 },
+    })!;
+    expect(mix.monthlyRecurringRevenue).toBe(200);
+    expect(mix.monthlyOneTimeRevenue).toBe(0);
+    expect(mix.projectedMonthlyRecurringRevenue).toBe(500);
+    expect(mix.projectedMonthlyOneTimeRevenue).toBe(3000);
+    expect(mix.projectedTotalMonthlyRevenue).toBe(3500);
+    const setup = mix.streams.find((s) => s.id === "setup")!;
+    expect(setup.projectedMonthlyRevenue).toBe(3000);
+    expect(setup.projectedMonthlyGrossProfit).toBe(1500);
+  });
+
+  it("defaults the projection to the current counts", () => {
+    const mix = calculateRevenueMix(streams, { currentCustomers: 4, newCustomersPerMonth: 2 })!;
+    expect(mix.projectedTotalMonthlyRevenue).toBe(mix.totalMonthlyRevenue);
+  });
+});

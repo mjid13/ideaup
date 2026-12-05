@@ -25,6 +25,9 @@ export function KeyMetricsGrid({ metrics, scores, currency }: { metrics: Calcula
   const breakEvenScore = findFactorScore(scores, "financial", "Break-even");
 
   const money = (v: number | null) => formatCurrency(v, currency, { compact: true });
+  // Shown only when the plan differs from what evidence supports today.
+  const plannedLine = (current: number, projected: number) =>
+    projected > current ? t("Planned: {amount}", { amount: money(projected) }) : undefined;
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -43,8 +46,20 @@ export function KeyMetricsGrid({ metrics, scores, currency }: { metrics: Calcula
         formula={t("SAM × Obtainable Market %")}
         health={somScore !== null ? scoreToHealth(somScore) : undefined}
       />
-      <MetricCard label={t("MRR")} value={money(metrics.revenue.mrr)} description={t("Monthly Recurring Revenue.")} formula={t("Monthly Customers × Monthly ARPU")} />
-      <MetricCard label={t("ARR")} value={money(metrics.revenue.arr)} description={t("Annual Recurring Revenue.")} formula={t("MRR × 12")} />
+      <MetricCard
+        label={t("MRR")}
+        value={money(metrics.revenue.mrr)}
+        description={t("Monthly Recurring Revenue from customers backed by evidence. The planned figure uses the customer count as entered.")}
+        formula={t("Monthly Customers × Monthly ARPU")}
+        secondary={plannedLine(metrics.revenue.mrr, metrics.revenue.projected.mrr)}
+      />
+      <MetricCard
+        label={t("ARR")}
+        value={money(metrics.revenue.arr)}
+        description={t("Annual Recurring Revenue.")}
+        formula={t("MRR × 12")}
+        secondary={plannedLine(metrics.revenue.arr, metrics.revenue.projected.arr)}
+      />
       <MetricCard
         label={t("CAC")}
         value={money(metrics.acquisition.cac)}

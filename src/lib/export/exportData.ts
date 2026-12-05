@@ -134,6 +134,10 @@ export function buildExportCsv(bundle: ExportBundle): string {
 
     ...flattenOutputs("Market (calculated)", calculatedMetrics.market),
     ...flattenOutputs("Revenue (calculated)", calculatedMetrics.revenue),
+    // Nested objects are skipped by flattenOutputs: the plan and the evidence
+    // basis get their own rows so the CSV shows why current ≠ projected.
+    ...flattenOutputs("Revenue at planned pace (calculated)", calculatedMetrics.revenue.projected),
+    ...flattenOutputs("Revenue evidence basis (calculated)", calculatedMetrics.revenue.basis),
     ...flattenOutputs("Acquisition (calculated)", calculatedMetrics.acquisition),
     ...flattenOutputs("Retention (calculated)", calculatedMetrics.retention),
     ...flattenOutputs("Unit economics (calculated)", calculatedMetrics.unitEconomics),

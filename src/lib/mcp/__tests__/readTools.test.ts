@@ -96,3 +96,22 @@ describe("read tools end to end", () => {
     expect(typeof data.actuals.grossMarginPct).toBe("number");
   });
 });
+
+describe("get_project_analysis metrics_view", () => {
+  it("defaults to today's evidence-only metrics with no view label", async () => {
+    const response = await call("get_project_analysis", { project_id: project.id, forecast_months: 0, include: ["metrics"] });
+    const data = response.structuredContent!.data as Record<string, unknown>;
+    expect(data).not.toHaveProperty("metricsView");
+    expect(data.metrics).toHaveProperty("revenue.projected");
+  });
+
+  it("returns metrics as of a forecast month, labelled as projected", async () => {
+    const response = await call("get_project_analysis", {
+      project_id: project.id, forecast_months: 0, include: ["metrics", "score"], metrics_view: 12,
+    });
+    const data = response.structuredContent!.data as { metrics: { revenue: { mrr: number } }; metricsView: { kind: string; month: number } };
+    expect(data.metricsView).toMatchObject({ kind: "month", month: 12 });
+    // The example grows from 50 customers, so month 12 earns more than today.
+    expect(data.metrics.revenue.mrr).toBeGreaterThan(50 * 50);
+  });
+});

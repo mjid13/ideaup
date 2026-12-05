@@ -1,6 +1,6 @@
 import type { Assumption, CalculatedMetrics, Project } from "@/types";
-import { val } from "@/lib/calculations/helpers";
 import { getActiveRevenueStreams } from "@/lib/calculations/revenueStreams";
+import { revenueDrivers } from "@/lib/calculations/evidence";
 import { ratingToScore, weightedAverage } from "./interpolate";
 
 const QUALITY_WEIGHT: Record<Assumption<number>["quality"], number> = {
@@ -59,9 +59,9 @@ export function calculateConfidence(project: Project, metrics: CalculatedMetrics
     [ratingToScore(project.validation.hasSignedLois), 1],
   ]);
 
-  const hasRealCustomers = val(project.pricing.currentCustomers) > 0 && project.pricing.currentCustomers.quality !== "unknown";
-  const hasRealRevenue =
-    hasRealCustomers && (metrics.revenueMix ? metrics.revenueMix.totalMonthlyRevenue > 0 : val(project.pricing.productPrice) > 0);
+  // "Real" means evidenced — the same rule that decides current revenue.
+  const hasRealCustomers = revenueDrivers(project).current.customers > 0;
+  const hasRealRevenue = hasRealCustomers && metrics.revenue.monthlyRevenue > 0;
   const cacDataReliable = project.acquisition.newCustomersAcquiredMonthly.quality === "known";
   const churnDataReliable = project.retention.monthlyChurnPct.quality === "known";
 

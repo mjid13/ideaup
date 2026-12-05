@@ -261,3 +261,63 @@ describe("cost double-counting", () => {
     expect(contradictionsFor(project).some((i) => i.message === message)).toBe(false);
   });
 });
+
+describe("detectContradictions — revenue evidence", () => {
+  const dropped = "A subscription price is ignored because revenue streams are active.";
+  const unbacked = "Measured customer figures contradict the validation answers.";
+
+  function oneTimeStream(): RevenueStream {
+    return {
+      id: "setup",
+      name: "Setup",
+      kind: "one_time",
+      price: known(2000),
+      billingPeriod: "one_time",
+      attachRatePct: known(100),
+      unitsPerCustomerPerMonth: known(1),
+      deliveryCostPct: known(0),
+    };
+  }
+
+  it("flags a subscription priced only in the Pricing step while only one-time streams are active", () => {
+    const project: Project = { ...exampleProject, revenueStreams: [oneTimeStream()] };
+    const finding = contradictionsFor(project).find((i) => i.message === dropped);
+    expect(finding?.detailParams?.price).toBe(50);
+  });
+
+  it("stays silent once a recurring stream carries the subscription", () => {
+    const recurring: RevenueStream = { ...oneTimeStream(), id: "platform", kind: "recurring", billingPeriod: "monthly", price: known(50) };
+    const project: Project = { ...exampleProject, revenueStreams: [oneTimeStream(), recurring] };
+    expect(contradictionsFor(project).some((i) => i.message === dropped)).toBe(false);
+  });
+
+  it("stays silent when the Pricing step's price is one-time", () => {
+    const project: Project = {
+      ...exampleProject,
+      pricing: { ...exampleProject.pricing, billingPeriod: "one_time" },
+      revenueStreams: [oneTimeStream()],
+    };
+    expect(contradictionsFor(project).some((i) => i.message === dropped)).toBe(false);
+  });
+
+  it("flags known customers next to a 'no paying customers' validation answer", () => {
+    const project: Project = { ...exampleProject, validation: { ...exampleProject.validation, hasPayingCustomers: 1 } };
+    const finding = contradictionsFor(project).find((i) => i.message === unbacked);
+    expect(finding?.detailParams?.count).toBe(50);
+  });
+
+  it("flags a known acquisition rate next to a 'no paying customers' answer", () => {
+    const project: Project = {
+      ...exampleProject,
+      pricing: { ...exampleProject.pricing, currentCustomers: known(0) },
+      acquisition: { ...exampleProject.acquisition, newCustomersAcquiredMonthly: known(8) },
+      validation: { ...exampleProject.validation, hasPayingCustomers: 1 },
+    };
+    const finding = contradictionsFor(project).find((i) => i.message === unbacked);
+    expect(finding?.detailParams?.count).toBe(8);
+  });
+
+  it("stays silent when Validation confirms paying customers", () => {
+    expect(contradictionsFor(exampleProject).some((i) => i.message === unbacked)).toBe(false);
+  });
+});
