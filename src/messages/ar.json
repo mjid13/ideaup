@@ -1371,5 +1371,20 @@
   "Bring your AI assistant": "استخدم مساعدك بالذكاء الاصطناعي",
   "Use the optional hosted MCP server for scoped project analysis, scenarios, document drafting, and controlled updates.": "استخدم خادم MCP المستضاف الاختياري لتحليل المشاريع ضمن نطاق محدد وتشغيل السيناريوهات وصياغة المستندات وإجراء تحديثات منضبطة.",
   "Make the next decision with better evidence.": "اتخذ القرار التالي بأدلة أفضل.",
-  "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next.": "لا يتنبأ IdeaUp بالنجاح، بل يجعل افتراضاتك واقتصادياتك وعدم اليقين والمفاضلات واضحة لتعرف ما الذي يجب إصلاحه أو التحقق منه أو بناؤه تاليًا."
+  "IdeaUp does not predict success. It makes your assumptions, economics, uncertainty, and tradeoffs visible so you know what to fix, validate, or build next.": "لا يتنبأ IdeaUp بالنجاح، بل يجعل افتراضاتك واقتصادياتك وعدم اليقين والمفاضلات واضحة لتعرف ما الذي يجب إصلاحه أو التحقق منه أو بناؤه تاليًا.",
+  "Bold": "عريض",
+  "Italic": "مائل",
+  "Strikethrough": "يتوسطه خط",
+  "Heading": "عنوان",
+  "Bulleted list": "قائمة نقطية",
+  "Numbered list": "قائمة مرقمة",
+  "Quote": "اقتباس",
+  "Link": "رابط",
+  "Preview": "معاينة",
+  "Write": "كتابة",
+  "bold text": "نص عريض",
+  "italic text": "نص مائل",
+  "text": "نص",
+  "link text": "نص الرابط",
+  "Nothing to preview yet.": "لا يوجد ما يمكن معاينته بعد."
 }

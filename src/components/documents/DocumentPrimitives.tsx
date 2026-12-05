@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppTranslations } from "@/components/i18n/use-app-translations";
+import { RichText } from "@/components/documents/RichText";
 
 /** Shared print-friendly building blocks for every document view (report, pitch deck, and the business documents). */
 
@@ -18,7 +19,7 @@ export function Prose({ text, placeholder, className }: { text: string | undefin
   if (!text || !text.trim()) {
     return <p className={`text-sm text-muted-foreground italic ${className ?? ""}`}>{placeholder}</p>;
   }
-  return <p className={`text-sm whitespace-pre-wrap text-foreground ${className ?? ""}`}>{text}</p>;
+  return <RichText text={text} className={className} />;
 }
 
 export function KeyValueGrid({ items }: { items: Array<[string, string]> }) {

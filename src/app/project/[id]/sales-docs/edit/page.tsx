@@ -10,7 +10,7 @@ import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/documents/RichTextEditor";
 import { Label } from "@/components/ui/label";
 import { projectRepository } from "@/lib/storage/browserRepository";
 import { salesDocsSchema, type SalesDocsFormValues } from "@/lib/validation/businessDocumentsSchema";
@@ -132,7 +132,9 @@ function SalesDocsEditForm({ project }: { project: Project }) {
                 <Controller
                   control={control}
                   name={`faq.${i}.answer`}
-                  render={({ field }) => <Textarea rows={2} placeholder={t("Our response")} {...field} />}
+                  render={({ field }) => (
+                    <RichTextEditor rows={2} placeholder={t("Our response")} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />
+                  )}
                 />
               </div>
             ))}

@@ -10,6 +10,7 @@ import { ArrowLeft, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/documents/RichTextEditor";
 import { Label } from "@/components/ui/label";
 import { projectRepository } from "@/lib/storage/browserRepository";
 import { validationPlanSchema, type ValidationPlanFormValues } from "@/lib/validation/businessDocumentsSchema";
@@ -140,7 +141,13 @@ function ValidationPlanEditForm({ project }: { project: Project }) {
             control={control}
             name="successFailureCriteria"
             render={({ field }) => (
-              <Textarea rows={3} placeholder={t("What result confirms the idea, and what result kills it?")} {...field} />
+              <RichTextEditor
+                rows={3}
+                placeholder={t("What result confirms the idea, and what result kills it?")}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
             )}
           />
         </div>
