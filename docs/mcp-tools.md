@@ -51,6 +51,22 @@ the whole error string, or that sent `include_sensitivity`, does not.
 For lists: edit one field in place with `revenue_streams[<id>].price.value`, but
 use the dedicated tools to add, remove, or reorder. Each call is one revision.
 
+### Rich-text document fields
+
+The narrative fields of the business documents (for example `icp.painPoints`,
+`one_pager.problem`, `contract_terms.payment`, `sales_docs.faq[<id>].answer`)
+are rich text. `get_writable_paths` marks them with `format: "markdown"`. The
+value is still a plain string, stored as a Markdown subset:
+
+- `#` / `##` / `###` headings, `-` bullet and `1.` numbered lists (one level)
+- `**bold**`, `*italic*`, `~~strikethrough~~`, `` `code` ``
+- `>` quotes, `---` rules, `[links](https://…)` (only http(s) and mailto links
+  become clickable)
+
+Tables, images, nested lists, and HTML are not rendered. Plain text is still
+valid. Every other string field is shown verbatim, so don't put Markdown there.
+The list of rich-text fields lives in `src/lib/documents/richTextFields.ts`.
+
 ## Reading honestly
 
 Every stored number carries `quality`: `known`, `estimated`, or `unknown`. An
