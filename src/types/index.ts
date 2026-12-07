@@ -2,6 +2,8 @@
 // Kept free of any UI or persistence concerns so they can be reused by the
 // calculation engine, scoring engine, insight engine, and presentation layer.
 
+import type { Venture } from "@/lib/venture/types";
+
 export type Currency = "OMR" | "USD" | "SAR" | "AED" | "EUR" | "GBP";
 
 export type BusinessModel =
@@ -671,6 +673,8 @@ export interface Project {
   salesDocs?: SalesDocsAssumptions;
   contractTerms?: ContractTermsAssumptions;
   pilotReport?: PilotReportAssumptions;
+  /** Optional — the Founder Coach business file; absent until the coach starts. */
+  venture?: Venture;
 }
 
 // ---------------------------------------------------------------------------

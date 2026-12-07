@@ -32,7 +32,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   try {
     const repository = new SupabaseProjectRepository(supabase);
     const before = await repository.getById(parsed.data.id);
-    const saved = await repository.save(parsed.data);
+    // The business file changes only through /venture actions (founder) or the
+    // coach MCP tools, so whole-project saves from other forms can't clobber it.
+    const saved = await repository.save({ ...parsed.data, venture: before?.venture });
     const action = request.headers.get("x-project-action") === "import" ? "import" : before ? "update" : "create";
     await supabase.from("project_audit_events").insert({
       user_id: userId, project_id: saved.id, action,

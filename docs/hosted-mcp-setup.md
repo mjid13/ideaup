@@ -66,3 +66,12 @@ npm run build
 Then validate the remote endpoint with the official MCP Inspector and two independent Streamable HTTP/OAuth clients. With `MCP_WRITES_ENABLED=false`, confirm: tool titles and `{id}` completion appear; `marketplace` and `debt` sections are readable; `run_monte_carlo` returns a simulation on a project with ranges and actionable guidance on one without; `get_lender_assessment` and `get_investor_assessment` return interpolated checks with no `{placeholder}` text. With writes enabled on staging, add a revenue stream, edit one of its fields, remove it, and confirm each call bumps the revision exactly once, a replayed idempotency key is a no-op, a stale `expected_revision` returns structured conflict details, and `/settings/connections` shows the audit rows with public paths and the stated reason. Also toggle "Allow project creation" off and on there and reload: the checkbox must reflect stored state. Exercise both a 2026-07-28 client and the stateless 2025 fallback. Supabase-backed RLS integration tests require a configured disposable Supabase project and should verify cross-user, cross-client, revocation, concurrency, and idempotency behavior before enabling either feature flag.
 
 The `/health` endpoint reports no secret details and returns 503 when production storage or encryption configuration is invalid. MCP failures produce a protected-resource challenge and never disclose project data.
+
+## Troubleshooting: client connects but every call fails with 401
+
+The MCP URL a client connects to, `MCP_RESOURCE_URL`, and the database setting
+`app.settings.mcp_resource_url` (copied into the token `aud`) must be the same
+string. If the app is reachable at two hosts (for example a Railway domain and a
+custom domain), pick one canonical URL, set both values to it, redeploy, and
+reconnect the client with exactly that URL. The protected-resource metadata at
+`/.well-known/oauth-protected-resource/mcp` shows which URL the server announces.

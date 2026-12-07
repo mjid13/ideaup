@@ -14,12 +14,15 @@ const TOOLS = [
   "get_missing_assumptions", "get_project", "get_project_analysis", "get_writable_paths",
   "import_project", "list_documents", "list_projects", "remove_revenue_stream",
   "reorder_revenue_streams", "run_monte_carlo", "run_scenario", "suggest_document_content", "update_project",
-];
+  "coach_add_item", "coach_add_note", "coach_ask_founder", "coach_check_stage", "coach_finish_stage",
+  "coach_get_next_step", "coach_record_answer", "coach_request_help", "coach_start_session", "coach_suggest_fact",
+  "venture_export",
+].sort();
 
 const PROMPTS = [
   "assess_downside_risk", "assess_investor_readiness", "challenge_assumptions", "compare_ideas",
   "draft_business_document", "fill_missing_assumptions", "improve_unit_economics",
-  "prepare_founder_review", "prioritize_validation", "underwrite_as_lender",
+  "prepare_founder_review", "prioritize_validation", "start_founder_coach", "underwrite_as_lender",
 ];
 
 const COMPUTED_RESOURCE_KINDS = ["summary", "assumptions", "analysis", "financial_model", "lender", "investor", "documents"];
@@ -72,6 +75,8 @@ describe("registered MCP surface", () => {
     const writes = new Set([
       "create_project", "update_project", "import_project",
       "add_revenue_stream", "remove_revenue_stream", "reorder_revenue_streams", "edit_list",
+      "coach_start_session", "coach_ask_founder", "coach_record_answer", "coach_add_item", "coach_request_help",
+      "coach_add_note", "coach_suggest_fact", "coach_finish_stage",
     ]);
     for (const [name, tool] of Object.entries(registry._registeredTools)) {
       if (writes.has(name)) expect(tool.annotations?.readOnlyHint, name).toBe(false);

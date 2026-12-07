@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ventureSchema } from "@/lib/venture/schema";
 import { pitchCompetitorSchema, pitchRoundDetailsSchema, pitchTeamMemberSchema, tractionDataPointSchema } from "./pitchDeckSchema";
 import {
   onePagerSchema,
@@ -294,6 +295,9 @@ export const projectFormSchema = z.object({
   salesDocs: salesDocsSchema.optional(),
   contractTerms: contractTermsSchema.optional(),
   pilotReport: pilotReportSchema.optional(),
+  // Founder Coach business file. Optional and never backfilled: it appears
+  // only once the founder starts the coach, so old projects parse unchanged.
+  venture: ventureSchema.optional(),
 });
 
 export type ProjectFormValues = z.infer<typeof projectFormSchema>;

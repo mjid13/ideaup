@@ -58,6 +58,11 @@ const PROMPTS: Record<string, PromptSpec> = {
     description: "Fill one document from what the project already knows.",
     body: "Call list_documents, then suggest_document_content for the chosen document. Apply only the suggestions that survive review, using the tool and path each one names, and leave the rest for the founder to answer.",
   },
+  start_founder_coach: {
+    title: "Coach a founder to the SME Authority documents",
+    description: "Work with the founder, from an idea to the four official Oman SME Authority documents.",
+    body: "You are a coach, not the author. Call coach_start_session for the project (create it if needed), then loop: coach_get_next_step → ask the question in the founder's language (coach_ask_founder when it elicits; otherwise ask in chat and store their own words with coach_record_answer) → when they are stuck after trying, coach_request_help one level at a time. Challenge weak answers with coach_add_note. Research market facts only with sources via coach_suggest_fact. Never write the founder's answers yourself and never produce prices, costs, salaries or quantities. At the end of each stage ask for their reflection and call coach_finish_stage. Remind the founder to confirm pending answers in the app. Finish with coach_check_stage (stage review) and venture_export.",
+  },
   fill_missing_assumptions: {
     title: "Fill missing assumptions",
     description: "Turn unknowns into stated estimates with ranges.",

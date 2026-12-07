@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useAppTranslations } from "@/components/i18n/use-app-translations";
-import { ArrowRight, Pencil } from "lucide-react";
+import { useBuiltinCoachEnabled } from "@/components/coach/CoachChat";
+import { ArrowRight, MessageCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -28,6 +29,7 @@ import type { Project } from "@/types";
 
 export function ProjectDashboard({ project }: { project: Project }) {
   const t = useAppTranslations();
+  const coachChat = useBuiltinCoachEnabled(project.id);
   const metrics = useMemo(() => calculateMetrics(project), [project]);
   const scores = useMemo(() => calculateScoreBreakdown(project, metrics), [project, metrics]);
   const insights = useMemo(() => generateInsights(metrics, scores, project), [metrics, scores, project]);
@@ -61,7 +63,15 @@ export function ProjectDashboard({ project }: { project: Project }) {
             )}
           </CardDescription>
         </CardHeader>
-        <CardFooter className="justify-end border-t-0 bg-transparent p-(--card-spacing)">
+        <CardFooter className="flex-wrap justify-end gap-2 border-t-0 bg-transparent p-(--card-spacing)">
+          {coachChat && (
+            <Button size="sm" variant="outline" className="w-full sm:w-auto" render={<Link href={`/project/${project.id}/coach?mode=chat`} />}>
+              <MessageCircle /> {t("Chat with the coach")}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" className="w-full sm:w-auto" render={<Link href={`/project/${project.id}/coach?mode=form`} />}>
+            {t("SME Authority forms (founder coach)")}
+          </Button>
           <Button size="sm" className="w-full sm:w-auto" render={<Link href={`/project/${project.id}/documents`} />}>
             {t("Discover business documents")} <ArrowRight />
           </Button>

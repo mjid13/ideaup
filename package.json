@@ -11,6 +11,7 @@
     "migrate:encrypt-projects": "node scripts/migrate-project-encryption.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.7.1",
     "@modelcontextprotocol/server": "^2.0.0",
@@ -18,6 +19,7 @@
     "@supabase/supabase-js": "^2.112.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
     "jose": "^6.1.2",
     "lucide-react": "^1.30.0",
     "next": "16.5.0",

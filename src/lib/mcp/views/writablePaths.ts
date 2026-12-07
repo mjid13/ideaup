@@ -32,7 +32,9 @@ function kindOf(path: string, value: unknown): "assumption" | "list" | "scalar" 
  * agent writes actually fail.
  */
 export function writablePathsView(project: Project, options: WritablePathsOptions) {
-  const raw = projectFormSchema.parse(project);
+  // The coach business file is written only through coach_* tools.
+  const { venture: _venture, ...raw } = projectFormSchema.parse(project);
+  void _venture;
   const all = [...leafPaths(raw)].sort();
   const rows = [];
   for (const internalPath of all) {

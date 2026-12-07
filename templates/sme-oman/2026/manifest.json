@@ -1,0 +1,11 @@
+{
+  "templateKey": "sme-oman-2026",
+  "publisher": "هيئة تنمية المؤسسات الصغيرة والمتوسطة - سلطنة عمان (SME Development Authority, Oman)",
+  "note": "Official forms, committed unchanged. The exporter copies every part byte for byte and only rewrites the worksheets it fills and workbook.xml (fullCalcOnLoad="1"). The #REF! defined names in feasibility.xlsx are sheet-scoped (localSheetId), not duplicates, so they are left untouched.",
+  "files": {
+    "bmc.xlsx": { "original": "نموذج العمل التجاري- 55.xlsx", "sha256": "daca3c119bd03a6b032210fd38908a13700c36bb4cf784e3b3976b3acd261ebb" },
+    "value-matrix.xlsx": { "original": "مصفوفه القيمة التنافسية (2).xlsx", "sha256": "30190f6d30d7aa0b0362d58336ce919df98dd330e42ebd651364eceb59c5c1ca" },
+    "competitors.xlsx": { "original": "نموذج تحليل المنافسيين.xlsx", "sha256": "a3ef36e80b55b0c6203738dfc14a31c64ff88c7d30a4ae88205674e2b73897ae" },
+    "feasibility.xlsx": { "original": "نموذج دراسة الجدوى ٢٠٢٦.xlsx", "documentNumber": "QMS-DSME-DE-03-07", "sha256": "502d8badb9e111133174ddc43539daf65caac9ea2d5a8fdf8f963574cdcd5493" }
+  }
+}

@@ -7,7 +7,6 @@ import { applyProjectChanges, type FieldChange } from "@/lib/projects/mutations"
 import {
   EDITABLE_LISTS, addRevenueStream, applyListOperation, moveRevenueStream, removeRevenueStream,
 } from "@/lib/projects/listMutations";
-import { DomainError } from "@/lib/projects/errors";
 import { createEmptyProject } from "@/lib/storage/factory";
 import { projectDocumentSchema, projectFormSchema } from "@/lib/validation/projectSchema";
 import { parseImportBundle } from "@/lib/export/importData";
@@ -18,23 +17,8 @@ import { guard } from "../errors";
 import { normalizeMcpPath, publicMcpPath } from "../paths";
 import { projectLinks, result } from "../result";
 import { businessModel, jsonOutput, projectId, quality, writeHints } from "./shared";
+import { commitProjectMutation } from "./persist";
 
-
-/**
- * The audit table is read by the project owner at /settings/connections, so it
- * records the public path and reason without copying sensitive project values.
- */
-function auditPayload(reason: string, diff: FieldChange[], operation?: string) {
-  return {
-    reason,
-    source: "mcp",
-    changes: diff.map((change) => ({
-      path: publicMcpPath(change.path),
-      ...(operation ? { op: operation } : {}),
-      ...(change.quality ? { quality: change.quality } : {}),
-    })),
-  };
-}
 
 const writeGuards = {
   expected_revision: z.number().int().positive(),
@@ -51,23 +35,8 @@ export function registerWriteTools(server: McpServer, ctx: McpToolContext) {
     /** Evaluated after `apply`, for facts only the mutation knows (a generated id). */
     extra?: () => Record<string, unknown>;
   }) {
-    await ctx.requireWrite();
-    await ctx.limit("write", { limit: 20, cost: COST.write });
-    const previous = await ctx.readProject(input.projectId);
-    if (previous.revision !== input.expectedRevision) {
-      throw new DomainError("REVISION_CONFLICT", "The project changed since it was read.", {
-        currentRevision: previous.revision, updatedAt: previous.updatedAt,
-      });
-    }
-    const applied = input.apply(previous);
-    const { data, error } = await ctx.db.rpc("apply_project_mutation", {
-      target_project_id: input.projectId, expected_revision: input.expectedRevision,
-      request_idempotency_key: input.idempotencyKey,
-      project_name: applied.project.basicInfo.name, project_data: storedProjectData(applied.project),
-      allowed_changes: auditPayload(input.reason, applied.diff, input.operation),
-    });
-    if (error) throw error;
-    const updated = projectFromStoredRow(data as ProjectRow);
+    const { previous, updated, diff } = await commitProjectMutation(ctx, input);
+    const applied = { diff };
     const before = analyzeProject(previous, 0);
     const after = analyzeProject(updated, 0);
     return result({
@@ -114,7 +83,8 @@ export function registerWriteTools(server: McpServer, ctx: McpToolContext) {
     }), outputSchema: jsonOutput, annotations: writeHints,
   }, guard(async ({ idempotency_key, basic, assumptions }) => {
     const empty = createEmptyProject(basic.businessModel, basic.currency);
-    const candidate = projectDocumentSchema.parse({ ...empty, ...assumptions, basicInfo: basic });
+    // A client must never seed the coach business file: it would bypass the authorship rules.
+    const candidate = projectDocumentSchema.parse({ ...empty, ...assumptions, venture: undefined, basicInfo: basic });
     return create(candidate as Project, idempotency_key, "Project created.");
   }));
 
@@ -129,7 +99,8 @@ export function registerWriteTools(server: McpServer, ctx: McpToolContext) {
   }, guard(async ({ idempotency_key, bundle_json, name_override }) => {
     const imported = parseImportBundle(bundle_json);
     const name = name_override ?? imported.basicInfo.name;
-    const project = { ...imported, basicInfo: { ...imported.basicInfo, name } };
+    // Imported bundles may carry a venture slice; drop it so AI-supplied text can't arrive as founder-authored.
+    const project = { ...imported, venture: undefined, basicInfo: { ...imported.basicInfo, name } };
     return create(project, idempotency_key, "Project imported.");
   }));
 

@@ -4,7 +4,8 @@ import { DomainError } from "./errors";
 
 export interface FieldChange { path: string; value: unknown; quality?: "known" | "estimated" | "unknown" }
 
-const FORBIDDEN = new Set(["id", "user_id", "createdAt", "updatedAt", "schemaVersion", "revision", "metrics", "score", "analysis"]);
+// `venture` is written only through the coach mutations, which enforce authorship.
+const FORBIDDEN = new Set(["id", "user_id", "createdAt", "updatedAt", "schemaVersion", "revision", "metrics", "score", "analysis", "venture"]);
 
 /** Guards against a pathological document turning path discovery into a hang. */
 const MAX_PATHS = 5000;
