@@ -94,5 +94,6 @@ The prompt `start_founder_coach` runs the whole loop.
 
 Optional flags: `FEATURE_MCP_APPS=1` attaches an inline progress view
 (`ui://ideaup/coach-progress.html`) to `coach_start_session` and
-`coach_check_stage`. `FEATURE_BUILTIN_COACH=1` (with `ANTHROPIC_API_KEY`)
-enables an in-app coach chat that uses the same rules.
+`coach_check_stage`. `FEATURE_BUILTIN_COACH=1` enables an in-app coach chat that uses the same rules,
+with one provider key: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `DEEPSEEK_API_KEY`
+(pick one explicitly with `COACH_PROVIDER`, override the model with `COACH_MODEL`).

@@ -40,6 +40,9 @@ describe("feature flags", () => {
     vi.stubEnv("FEATURE_BUILTIN_COACH", "1");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("ANTHROPIC_AUTH_TOKEN", "");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
+    vi.stubEnv("COACH_PROVIDER", "");
     expect(builtinCoachEnabled()).toBe(false);
     vi.stubEnv("ANTHROPIC_API_KEY", "test");
     expect(builtinCoachEnabled()).toBe(true);
