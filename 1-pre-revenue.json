@@ -1,0 +1,367 @@
+{
+  "exportedAt": "2026-12-05T06:43:26.837Z",
+  "project": {
+    "id": "demo-pre-revenue",
+    "schemaVersion": 1,
+    "revision": 1,
+    "createdAt": "2026-01-15T00:00:00.000Z",
+    "updatedAt": "2026-01-15T00:00:00.000Z",
+    "basicInfo": {
+      "name": "Demo — Pre-revenue AI consultancy",
+      "description": "No paying customers yet. A $2,000 setup fee plus a $500/mo platform, with 10 new clients a month planned (estimated).",
+      "businessModel": "saas",
+      "currency": "USD"
+    },
+    "market": {
+      "totalPotentialCustomers": {
+        "value": 100000,
+        "quality": "known"
+      },
+      "averageAnnualCustomerSpend": {
+        "value": 600,
+        "quality": "known"
+      },
+      "addressableMarketPct": {
+        "value": 20,
+        "quality": "known"
+      },
+      "obtainableMarketPct": {
+        "value": 5,
+        "quality": "known"
+      },
+      "targetCustomers": {
+        "value": 300,
+        "quality": "known"
+      }
+    },
+    "pricing": {
+      "productPrice": {
+        "value": 50,
+        "quality": "known"
+      },
+      "billingPeriod": "monthly",
+      "currentCustomers": {
+        "value": 0,
+        "quality": "known"
+      },
+      "expectedCustomers12mo": {
+        "value": 300,
+        "quality": "known"
+      },
+      "expectedMonthlyCustomerGrowthPct": {
+        "value": 8,
+        "quality": "estimated"
+      },
+      "freeToPaidConversionPct": {
+        "value": 12,
+        "quality": "known"
+      }
+    },
+    "acquisition": {
+      "monthlyMarketingSpend": {
+        "value": 4000,
+        "quality": "known"
+      },
+      "monthlySalesSpend": {
+        "value": 2000,
+        "quality": "known"
+      },
+      "newCustomersAcquiredMonthly": {
+        "value": 10,
+        "quality": "estimated"
+      },
+      "monthlyLeads": {
+        "value": 400,
+        "quality": "known"
+      },
+      "leadToCustomerConversionPct": {
+        "value": 0,
+        "quality": "unknown"
+      }
+    },
+    "retention": {
+      "monthlyChurnPct": {
+        "value": 3,
+        "quality": "estimated",
+        "range": {
+          "low": 2,
+          "high": 5
+        }
+      },
+      "annualChurnPct": {
+        "value": 0,
+        "quality": "unknown"
+      },
+      "averageCustomerLifetimeMonths": {
+        "value": 0,
+        "quality": "unknown"
+      }
+    },
+    "unitEconomics": {
+      "revenuePerCustomer": {
+        "value": 50,
+        "quality": "known"
+      },
+      "directCostPerCustomer": {
+        "value": 8,
+        "quality": "known"
+      },
+      "paymentProcessingPct": {
+        "value": 2.9,
+        "quality": "known"
+      },
+      "infrastructureCostPerCustomer": {
+        "value": 3,
+        "quality": "known"
+      },
+      "supportCostPerCustomer": {
+        "value": 2,
+        "quality": "known"
+      },
+      "otherVariableCostPerCustomer": {
+        "value": 0,
+        "quality": "known"
+      }
+    },
+    "costs": {
+      "founderSalaries": {
+        "value": 0,
+        "quality": "known"
+      },
+      "employeeSalaries": {
+        "value": 0,
+        "quality": "known"
+      },
+      "contractorExpenses": {
+        "value": 1500,
+        "quality": "known"
+      },
+      "officeExpenses": {
+        "value": 0,
+        "quality": "known"
+      },
+      "infrastructure": {
+        "value": 800,
+        "quality": "known"
+      },
+      "softwareSubscriptions": {
+        "value": 300,
+        "quality": "known"
+      },
+      "marketing": {
+        "value": 4000,
+        "quality": "known"
+      },
+      "sales": {
+        "value": 2000,
+        "quality": "known"
+      },
+      "legalAccounting": {
+        "value": 400,
+        "quality": "known"
+      },
+      "otherMonthlyExpenses": {
+        "value": 500,
+        "quality": "known"
+      }
+    },
+    "funding": {
+      "availableCash": {
+        "value": 100000,
+        "quality": "known"
+      },
+      "initialInvestment": {
+        "value": 0,
+        "quality": "known"
+      },
+      "otherMonthlyIncome": {
+        "value": 0,
+        "quality": "known"
+      },
+      "monthsToMilestone": {
+        "value": 12,
+        "quality": "estimated"
+      },
+      "safetyBufferMonths": {
+        "value": 3,
+        "quality": "estimated"
+      },
+      "receivableDays": {
+        "value": 30,
+        "quality": "estimated"
+      },
+      "capex": {
+        "value": 15000,
+        "quality": "known"
+      },
+      "contingencyPct": {
+        "value": 18,
+        "quality": "estimated"
+      }
+    },
+    "validation": {
+      "problemPain": 4,
+      "problemFrequency": 4,
+      "problemAlreadySpendingMoney": 3,
+      "customersInterviewed": 4,
+      "hasUsers": 4,
+      "hasPayingCustomers": 1,
+      "hasSignedLois": 2,
+      "customersRequestedSolution": 3,
+      "technicallyFeasible": 5,
+      "mvpDifficulty": 3,
+      "productDifferentiation": 3,
+      "knowsHowToReachCustomers": 3,
+      "hasAudience": 2,
+      "hasPartnerships": 2,
+      "hasUnfairDistributionAdvantage": 2,
+      "competitionIntensity": 3,
+      "differentiationStrength": 3,
+      "switchingEase": 3
+    },
+    "team": {
+      "domainExpertise": 4,
+      "technicalAbility": 4,
+      "salesCapability": 3,
+      "marketingCapability": 3,
+      "founderCommitment": 5,
+      "industryRelationships": 3,
+      "accessToCapital": 3
+    },
+    "risk": {
+      "technicalRisk": 2,
+      "marketRisk": 2,
+      "regulatoryRisk": 1,
+      "competitiveRisk": 3,
+      "financialRisk": 2,
+      "dependencyRisk": 2
+    },
+    "pitch": {
+      "problemStatement": "Small accounting firms lose 8-10 hours a week per staff member manually re-keying transactions between client bookkeeping systems and their own practice software. That's billable time lost to copy-paste work, and it doesn't scale as firms take on more clients.",
+      "competitiveLandscape": "Generic RPA tools (Zapier, Make) require technical setup firms don't have time for. Practice-management suites (Karbon, Financial Cent) bundle workflow but don't solve cross-system data sync. We're the first tool purpose-built for accounting-specific system pairs, with zero-config templates for the top 12 bookkeeping platforms.",
+      "traction": "50 paying firms at $50/mo, 3% monthly churn. 400 inbound leads/month from a content-led funnel, 30 converting to paying customers. Contractor-run support and infra at $2.6K/mo combined — no full-time hires yet.",
+      "teamBios": "Founder: 6 years as a senior accountant at a 40-person firm before starting this; built the first version to solve her own team's workflow. Technical co-founder: ex-fintech engineer, shipped two B2B SaaS integrations platforms previously.",
+      "vision": "Become the default automation layer between every small accounting firm and the systems their clients already use — expanding from data sync into full workflow automation over the next 3 years.",
+      "fundingAsk": {
+        "value": 250000,
+        "quality": "known"
+      },
+      "useOfFunds": "60% engineering (2 hires to build out the integration library), 25% sales & marketing (scale the content funnel that's already converting), 15% runway buffer.",
+      "tractionHistory": [
+        {
+          "id": "t1",
+          "label": "Month 1",
+          "customers": 8,
+          "mrr": 400
+        },
+        {
+          "id": "t2",
+          "label": "Month 2",
+          "customers": 15,
+          "mrr": 750
+        },
+        {
+          "id": "t3",
+          "label": "Month 3",
+          "customers": 24,
+          "mrr": 1200
+        },
+        {
+          "id": "t4",
+          "label": "Month 4",
+          "customers": 34,
+          "mrr": 1700
+        },
+        {
+          "id": "t5",
+          "label": "Month 5",
+          "customers": 42,
+          "mrr": 2100
+        },
+        {
+          "id": "t6",
+          "label": "Month 6",
+          "customers": 50,
+          "mrr": 2500
+        }
+      ],
+      "teamMembers": [
+        {
+          "id": "m1",
+          "name": "Amina Al-Rashdi",
+          "role": "Founder & CEO",
+          "bio": "6 years as a senior accountant at a 40-person firm before starting this; built the first version to solve her own team's workflow."
+        },
+        {
+          "id": "m2",
+          "name": "Yusuf Al-Balushi",
+          "role": "Co-founder & CTO",
+          "bio": "Ex-fintech engineer, shipped two B2B SaaS integration platforms previously."
+        }
+      ],
+      "competitors": [
+        {
+          "id": "c1",
+          "name": "Zapier / Make",
+          "edge": "Zero-config templates for accounting-specific system pairs — no technical setup required."
+        },
+        {
+          "id": "c2",
+          "name": "Karbon, Financial Cent",
+          "edge": "We solve cross-system data sync directly; they bundle general workflow but don't touch this problem."
+        }
+      ],
+      "round": {
+        "roundType": "seed",
+        "valuation": 3000000,
+        "previousInvestors": "Pre-seed: $50K from a regional accelerator."
+      }
+    },
+    "revenueStreams": [
+      {
+        "id": "demo-setup",
+        "name": "Setup & onboarding",
+        "kind": "one_time",
+        "price": {
+          "value": 2000,
+          "quality": "known"
+        },
+        "billingPeriod": "one_time",
+        "attachRatePct": {
+          "value": 100,
+          "quality": "estimated"
+        },
+        "unitsPerCustomerPerMonth": {
+          "value": 1,
+          "quality": "estimated"
+        },
+        "deliveryCostPct": {
+          "value": 40,
+          "quality": "known"
+        }
+      },
+      {
+        "id": "demo-platform",
+        "name": "Platform subscription",
+        "kind": "recurring",
+        "price": {
+          "value": 500,
+          "quality": "known"
+        },
+        "billingPeriod": "monthly",
+        "attachRatePct": {
+          "value": 100,
+          "quality": "estimated"
+        },
+        "unitsPerCustomerPerMonth": {
+          "value": 1,
+          "quality": "estimated"
+        },
+        "deliveryCostPct": {
+          "value": 20,
+          "quality": "known"
+        }
+      }
+    ]
+  }
+}
