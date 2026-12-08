@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAppTranslations } from "@/components/i18n/use-app-translations";
 import { cn } from "@/lib/utils";
 import type { Venture } from "@/lib/venture/types";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { projectRepository } from "@/lib/storage/browserRepository";
 import type { Project } from "@/types";
 import type { Dispatch } from "./CoachParts";
 import { PendingCard } from "./PendingCard";
@@ -72,11 +74,19 @@ export function CoachChat({ project, venture, dispatch, busy: actionBusy, onProj
     try {
       const response = await fetch(chatUrl(project.id), {
         method: "POST", headers: { "content-type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ revision: project.revision, message, history: history.slice(-40) }),
+        // Browser-only dev mode has no database: send the locally stored file.
+        body: JSON.stringify(isSupabaseConfigured()
+          ? { revision: project.revision, message, history: history.slice(-40) }
+          : { venture, message, history: history.slice(-40) }),
       });
-      const body = await response.json().catch(() => ({})) as { reply?: string; project?: Project; recorded?: Recorded[]; error?: { message?: string } };
+      const body = await response.json().catch(() => ({})) as { reply?: string; project?: Project; venture?: Venture; recorded?: Recorded[]; error?: { message?: string } };
       if (!response.ok) throw new Error(body.error?.message ?? "Request failed.");
       if (body.project) onProject(body.project);
+      if (body.venture) {
+        const next = { ...project, venture: body.venture, updatedAt: new Date().toISOString() };
+        await projectRepository.save(next);
+        onProject({ ...next });
+      }
       setTurns((all) => [...all, {
         role: "assistant",
         content: body.reply || t("The coach could not answer that. Try rephrasing."),

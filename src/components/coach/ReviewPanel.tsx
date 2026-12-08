@@ -111,7 +111,7 @@ export function ReviewPanel({ projectId, venture, dispatch, busy }: { projectId:
         {!review.quizPassed && <p className="text-sm text-muted-foreground">{t("Tip: pass the defence quiz first. The SME Authority will ask you the same questions.")}</p>}
         {isSupabaseConfigured()
           ? <Button render={<a href={`/api/projects/${projectId}/venture/export`} download />} disabled={review.blocking.length > 0}><Download /> {t("Download ZIP")}</Button>
-          : <p className="text-sm text-muted-foreground">{t("Download needs the hosted app (sign in).")}</p>}
+          : <LocalDownload venture={venture} disabled={review.blocking.length > 0} />}
       </section>
     </div>
   );
@@ -197,5 +197,38 @@ function DocsChecklist({ venture, dispatch, busy }: { venture: Venture; dispatch
         })}
       </ul>
     </section>
+  );
+}
+
+/** Browser-only dev mode: post the local business file and save the ZIP it returns. */
+function LocalDownload({ venture, disabled }: { venture: Venture; disabled: boolean }) {
+  const t = useAppTranslations();
+  const [error, setError] = useState<string | null>(null);
+  const [working, setWorking] = useState(false);
+  async function download() {
+    setWorking(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/projects/local/venture/export", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ venture, name: "business" }),
+      });
+      if (!response.ok) throw new Error(((await response.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? "Download failed.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "business-sme-pack.zip";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setWorking(false);
+    }
+  }
+  return (
+    <div className="space-y-2">
+      <Button onClick={() => void download()} disabled={disabled || working}><Download /> {t("Download ZIP")}</Button>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </div>
   );
 }

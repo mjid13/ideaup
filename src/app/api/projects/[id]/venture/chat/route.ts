@@ -4,6 +4,8 @@ import { SupabaseProjectRepository } from "@/lib/projects/repository";
 import { DomainError } from "@/lib/projects/errors";
 import { enforceDurableRateLimit } from "@/lib/mcp/rateLimit";
 import { builtinCoachEnabled, runBuiltinCoach } from "@/lib/venture/coach/builtin";
+import { localDevMode } from "@/lib/venture/localDev";
+import { ventureSchema } from "@/lib/venture/schema";
 
 export const runtime = "nodejs";
 
@@ -17,12 +19,28 @@ const fail = (code: string, message: string, status: number) => Response.json({ 
 
 /** Feature probe for the UI. */
 export async function GET() {
-  return Response.json({ enabled: builtinCoachEnabled() });
+  return Response.json({ enabled: builtinCoachEnabled(), local: localDevMode() });
+}
+
+const localBodySchema = bodySchema.omit({ revision: true }).extend({ venture: ventureSchema });
+
+/** Browser-only dev mode: the client sends its locally stored business file. */
+async function localTurn(request: Request) {
+  const body = localBodySchema.safeParse(await request.json().catch(() => null));
+  if (!body.success) return fail("VALIDATION_FAILED", "Invalid request.", 400);
+  try {
+    const turn = await runBuiltinCoach(body.data.venture, body.data.history, body.data.message);
+    return Response.json({ reply: turn.reply, venture: turn.venture, recorded: turn.recorded });
+  } catch (error) {
+    console.error("[coach chat, local dev]", error);
+    return fail("INTERNAL_ERROR", "The coach could not reply. Check the provider key and the server log.", 502);
+  }
 }
 
 /** One coaching turn with the built-in coach (FEATURE_BUILTIN_COACH=1). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!builtinCoachEnabled()) return fail("NOT_FOUND", "The built-in coach is not enabled.", 404);
+  if (localDevMode()) return localTurn(request);
   const supabase = await createServerSupabaseClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
